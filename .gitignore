@@ -1,0 +1,14 @@
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Local environment variables
+.env
+.env.*

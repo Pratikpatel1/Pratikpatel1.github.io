@@ -1,0 +1,34 @@
+---
+// The [square brackets] in the file name make this a "dynamic route":
+// one template that produces a separate page for each blog post.
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+
+// Because the site is static, Astro has to know every page URL at build time.
+// getStaticPaths returns one entry per post: its URL slug, plus the post itself as a prop.
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+// render() converts the Markdown body into HTML that we can drop into the page as <Content />.
+const { Content } = await render(post);
+const formattedDate = post.data.date.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <article class="post">
+    <a href="/#blog" class="muted">← All posts</a>
+    <h1>{post.data.title}</h1>
+    <time datetime={post.data.date.toISOString()} class="muted">{formattedDate}</time>
+    <Content />
+  </article>
+</Base>

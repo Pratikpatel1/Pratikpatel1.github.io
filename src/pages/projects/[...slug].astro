@@ -1,0 +1,29 @@
+---
+// Like the blog route, this one template produces a separate page for each project file.
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects", ({ data }) => !data.draft);
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<Base title={project.data.title} description={project.data.summary}>
+  <article class="post">
+    <a href="/#projects" class="muted">← All projects</a>
+    <h1>{project.data.title}</h1>
+    <p class="lead">{project.data.summary}</p>
+    {project.data.role && <p class="role"><strong>My role:</strong> {project.data.role}</p>}
+    <ul class="tags">
+      {project.data.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+    <Content />
+  </article>
+</Base>
